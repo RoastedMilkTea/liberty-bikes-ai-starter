@@ -1,5 +1,0 @@
-language: java
-jdk:
-    - oraclejdk11
-script:
-    - ./gradlew clean start && ./gradlew stop
