@@ -1,0 +1,80 @@
+apply plugin: 'liberty'
+apply plugin: 'war'
+
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'io.openliberty.tools:liberty-gradle-plugin:3.5.2'
+    }
+}
+
+ext {
+    httpPort = 8083
+    httpsPort = 8275
+}
+
+sourceCompatibility = 1.8
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+  providedCompile group: 'org.eclipse.microprofile', name: 'microprofile', version: '3.0'
+  providedCompile group: 'jakarta.platform', name: 'jakarta.jakartaee-api', version: '8.0.0'
+  
+  // Testing dependencies - JUnit 5 (Jupiter) for TDD
+  testImplementation group: 'org.junit.jupiter', name: 'junit-jupiter-api', version: '5.9.3'
+  testRuntimeOnly group: 'org.junit.jupiter', name: 'junit-jupiter-engine', version: '5.9.3'
+  testImplementation group: 'org.junit.jupiter', name: 'junit-jupiter-params', version: '5.9.3'
+  testImplementation group: 'org.mockito', name: 'mockito-core', version: '5.3.1'
+  testImplementation group: 'org.mockito', name: 'mockito-junit-jupiter', version: '5.3.1'
+  
+  // Keep JUnit 4 for backward compatibility with existing tests
+  testImplementation group: 'junit', name: 'junit', version: '4.13.1'
+  testImplementation group: 'org.eclipse', name: 'yasson', version: '1.0.8'
+  
+  // Logging dependencies - SLF4J with Logback
+  implementation group: 'org.slf4j', name: 'slf4j-api', version: '2.0.7'
+  implementation group: 'ch.qos.logback', name: 'logback-classic', version: '1.4.8'
+  
+  libertyRuntime group: 'io.openliberty', name: 'openliberty-runtime', version: '22.0.0.12'
+  
+  // For code generation and injection
+  implementation group: 'com.github.javaparser', name: 'javaparser-core', version: '3.24.0'
+}
+
+// Configure JUnit 5 test platform
+test {
+    useJUnitPlatform()
+}
+    eclipse {
+	    classpath {
+	        defaultOutputDir =  file('build/classes/java/main')
+	        file {
+	            whenMerged {
+	                entries.findAll { it.path.startsWith('src/main') }
+	                       .each { it.output = "build/classes/java/main" }
+	            }
+	        }
+	    }
+	  }
+
+liberty {
+    server {
+        name = "ai-service"
+        deploy.dropins = [war]
+        bootstrapProperties = ['httpPort': httpPort, 'httpsPort': httpsPort]
+    }
+}
+clean.dependsOn 'libertyStop'
+libertyDebug.dependsOn 'libertyStop'    
+libertyStart.dependsOn 'libertyStop', 'test'
+libertyRun.dependsOn   'libertyStop'
+
+task debug { dependsOn 'libertyDebug' }
+task start { dependsOn 'libertyStart' }
+task stop  { dependsOn 'libertyStop'  }
+
