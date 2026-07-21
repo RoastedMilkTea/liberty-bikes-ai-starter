@@ -1,227 +1,131 @@
 # Liberty Bikes AI Bot Starter 🏍️🤖
 
-Build your own AI bot for Liberty Bikes using spec-driven development!
+Build your own AI bot for Liberty Bikes using spec-driven development with Bob!
 
-## 🎯 What is This?
+## What is This?
 
-This is a starter project for creating custom AI bots that play Liberty Bikes. You'll use **spec-driven development** with Bob (AI coding assistant) to describe your bot's behavior in plain English, and Bob will generate the code for you!
+This is a starter project for creating a custom AI bot that plays Liberty Bikes — a real-time multiplayer arena game where your bike leaves a permanent trail and the last bike alive wins. You'll use **spec-driven development** with Bob (your AI coding assistant) to describe your bot's behaviour in plain English, and Bob will generate the Java code for you.
 
-## 🚀 Quick Start
+---
 
-### Prerequisites
+## Prerequisites
 
-- Java 8 or newer ([Download here](https://adoptopenjdk.net/))
+- Java 8 or 11 with `JAVA_HOME` set
 - Git
-- A Liberty Bikes game server to connect to
-- Bob AI assistant (in your IDE)
+- A running Liberty Bikes game server (see [Starting the Game Server](#starting-the-game-server) below)
+- Bob AI assistant open in your IDE
 
-### Step 1: Fork This Repository
+---
 
-Click the "Fork" button at the top right of this page to create your own copy.
+## Starting the Game Server
 
-### Step 2: Clone Your Fork
+The AI bot connects to a separate Liberty Bikes game server. The game server is **not** bundled in this repository — it lives in the [OpenLiberty/liberty-bikes](https://github.com/OpenLiberty/liberty-bikes) repo.
+
+### Option A — Run the game server locally
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/liberty-bikes-ai-starter.git
-cd liberty-bikes-ai-starter/liberty-bikes-ai
+git clone git@github.com:OpenLiberty/liberty-bikes.git
+cd liberty-bikes
+./gradlew start
 ```
 
-### Step 3: Get Your Bot Key
+Once all services are up, the game UI is available at **http://localhost:12000**.  
+The game service (which your bot connects to) runs at **http://localhost:8080**.
 
-1. Go to your Liberty Bikes game server (e.g., `http://localhost:12000`)
-2. Click "Register Bot"
-3. Enter a name for your bot
-4. Copy the player key that's generated
+To stop it later:
+```bash
+./gradlew stop
+```
 
-### Step 4: Configure Your Bot
+### Option B — Connect to a hosted game server
 
-Edit `src/main/resources/META-INF/microprofile-config.properties`:
+Your lab or workshop administrator will give you a server URL. Skip the local setup and go straight to [Registering Your Bot](#registering-your-bot), substituting the admin's URL wherever `http://localhost:8080` or `http://localhost:12000` appear.
+
+---
+
+## Registering Your Bot
+
+1. Open the game UI (e.g. **http://localhost:12000**) in a browser.
+2. Click **"Register Bot"**.
+3. Enter a name for your bot, then click **"Register Bot"** again.
+4. **Copy the player key** that is generated (it looks like `XXXX-XXXX-XXXX-XXXX`).
+
+---
+
+## Configuring Your Bot
+
+Open `liberty-bikes-ai/src/main/resources/META-INF/microprofile-config.properties` and paste in your key:
 
 ```properties
-player_key=YOUR_BOT_KEY_HERE
+player_key=YOUR_PLAYER_KEY_HERE
+
+# Update this if connecting to a remote game server
 GAME_SERVICE_URL/mp-rest/url=http://localhost:8080
 ```
 
-### Step 5: Build and Run Your Bot
+---
+
+## Starting Your Bot
+
+From the `liberty-bikes-ai/` directory:
 
 ```bash
 ./gradlew libertyRun
 ```
 
-Your bot will connect to the game and start playing!
-
-## 🎨 Spec-Driven Development with Bob
-
-Instead of writing code manually, you describe what you want your bot to do, and Bob generates the code!
-
-### Example: Create a Simple Bot
-
-Open Bob in your IDE and say:
+Your bot will start, register with the game server, and queue up for the next round automatically. Watch its progress in:
 
 ```
-Bob, I want to create a bot that:
-- Looks 10 spaces ahead in all three directions (forward, left, right)
-- Chooses the direction with the most open space
-- Avoids walls and obstacles
-- Updates the AILogic.java file
+liberty-bikes-ai/build/wlp/usr/servers/ai-service/logs/messages.log
 ```
 
-Bob will generate the code and update `src/main/java/org/libertybikes/ai/AILogic.java`!
-
-### Example: Improve Your Bot
-
-```
-Bob, improve my bot to:
-- Look 20 spaces ahead instead of 10
-- Prefer going straight when multiple directions have equal space
-- Turn earlier when approaching obstacles (within 5 spaces)
-```
-
-### Example: Add Advanced Features
-
-```
-Bob, add these features to my bot:
-- Detect dead-end traps by checking if paths lead to enclosed spaces
-- Avoid other players by giving them a 3-space buffer
-- Implement emergency evasion when all paths are blocked
-```
-
-## 📁 Project Structure
-
-```
-liberty-bikes-ai/
-├── src/main/java/org/libertybikes/ai/
-│   ├── AILogic.java              # Your bot's brain - edit this!
-│   ├── model/                    # Game state models
-│   ├── service/                  # Connection to game server
-│   └── test/                     # Testing framework
-├── src/main/resources/
-│   └── META-INF/
-│       └── microprofile-config.properties  # Configuration
-├── bot-spec.md                   # Bot specification template
-├── build.gradle                  # Build configuration
-└── README.md                     # This file
-```
-
-## 🧪 Testing Your Bot
-
-Run the test suite:
+To stop the bot:
 
 ```bash
-./gradlew test
+./gradlew stop
 ```
-
-Or use the test script:
-
-```bash
-./run-tests.sh
-```
-
-## 📖 Bot Specification
-
-See `bot-spec.md` for a template to describe your bot's behavior. This helps Bob understand what you want to build!
-
-## 🎮 Game Mechanics
-
-### Board
-- 120x120 grid
-- Top-left is [0][0]
-- Your bot is 3x3 pixels
-
-### Obstacles
-- Fixed obstacles (walls, map features)
-- Moving obstacles
-- Player trails (including your own!)
-- Other players
-
-### Objective
-Survive longer than other players by avoiding collisions!
-
-## 🔧 Advanced Configuration
-
-### Running Multiple Bots
-
-To run multiple bots from the same code:
-
-1. Copy the `liberty-bikes-ai` folder:
-   ```bash
-   cp -r liberty-bikes-ai liberty-bikes-ai-bot2
-   ```
-
-2. Configure bot 2 with a different player key
-
-3. Run on different ports:
-   ```bash
-   # Bot 1
-   cd liberty-bikes-ai
-   ./gradlew libertyRun
-
-   # Bot 2 (in another terminal)
-   cd liberty-bikes-ai-bot2
-   ./gradlew libertyRun -PhttpPort=8084 -PhttpsPort=8276
-   ```
-
-### Connecting to Remote Game Server
-
-Update `microprofile-config.properties`:
-
-```properties
-GAME_SERVICE_URL/mp-rest/url=http://your-server.com:8080
-```
-
-## 📚 Documentation
-
-- `SPEC_DRIVEN_WORKFLOW.md` - Detailed guide on spec-driven development
-- `SPEC_EXAMPLES.md` - Example bot specifications
-- `TESTING_WALKTHROUGH.md` - How to test your bot
-- `bot-spec.md` - Template for describing your bot
-
-## 🤝 Contributing
-
-1. Fork this repository
-2. Create your bot
-3. Share your bot specification in the discussions!
-
-## 📝 License
-
-See [LICENSE](LICENSE) file for details.
-
-## 🎓 Workshop Guide
-
-This starter is perfect for workshops! Here's a suggested flow:
-
-1. **Setup (10 min)**: Fork, clone, configure
-2. **First Bot (20 min)**: Use Bob to create a simple space-maximizing bot
-3. **Improvements (30 min)**: Add features like obstacle avoidance, trap detection
-4. **Competition (30 min)**: Run bots against each other!
-5. **Showcase (20 min)**: Share strategies and code
-
-## 🆘 Troubleshooting
-
-### Bot won't connect
-- Check that game server is running
-- Verify `GAME_SERVICE_URL` is correct
-- Ensure player_key is valid
-
-### Build fails
-- Make sure Java 8+ is installed
-- Run `./gradlew clean build`
-
-### Bot crashes immediately
-- Check logs in `build/wlp/usr/servers/ai-service/logs/messages.log`
-- Verify AILogic.java compiles without errors
-
-## 🌟 Example Bots
-
-Check out these bot strategies:
-
-- **Space Maximizer**: Always goes where there's the most room
-- **Wall Hugger**: Follows walls to create enclosed spaces
-- **Aggressive**: Tries to trap other players
-- **Defensive**: Focuses on survival over aggression
-
-Create your own strategy and share it!
 
 ---
 
-**Ready to build your bot? Start with `./gradlew libertyRun` and let Bob help you code!** 🚀
+## Building Your Bot's Logic — Using Bob
+
+The bot ships with a placeholder `processAiMove()` method that just drives straight. To make it actually play, you use Bob to generate real strategy code. **For a full step-by-step walkthrough, see [README-AI-STARTER.md](README-AI-STARTER.md).**
+
+Here's the short version:
+
+1. **Fill in `liberty-bikes-ai/bot-spec.md`** — describe what you want your bot to do in plain English.
+2. **Ask Bob to generate the code** — Bob reads the spec and supporting files and injects working Java into `AILogic.java`.
+3. **Run `./gradlew libertyRun`** — watch your bot play live.
+4. **Iterate** — give Bob feedback and refine the spec until you're happy.
+
+---
+
+## Project Layout
+
+```
+liberty-bikes-ai/               ← the only module you need to touch
+├── bot-spec.md                 ← describe your strategy here
+├── docs/
+│   ├── game-constitution.md    ← fixed game rules (read-only reference)
+│   └── data-model-reference.md ← Java data model reference
+├── src/main/java/org/libertybikes/ai/
+│   ├── AILogic.java            ← ⭐ your bot's brain — Bob edits this
+│   ├── model/                  ← GameTick, Player, Obstacle POJOs
+│   ├── restclient/             ← REST client for game-service
+│   └── service/                ← WebSocket, registration, config
+└── src/main/resources/
+    └── META-INF/
+        └── microprofile-config.properties  ← player key + server URL
+```
+
+---
+
+## Troubleshooting
+
+| Problem | Fix |
+|---------|-----|
+| Bot won't connect | Verify game server is running and `GAME_SERVICE_URL` is correct |
+| `player_key` error on startup | Ensure the key is pasted into `microprofile-config.properties` |
+| Build fails | Confirm `java -version` shows Java 8 or 11; run `./gradlew clean libertyRun` |
+| Bot crashes immediately | Check `messages.log`; confirm `AILogic.java` compiles without errors |
+| Hot reload not working | Run `./gradlew war` to force a rebuild, or `./gradlew libertyStop libertyRun` |

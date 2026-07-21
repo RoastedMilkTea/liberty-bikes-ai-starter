@@ -130,7 +130,7 @@ What factors drive the move decision and how are they weighted?
 
 **Rationale:** {{Why these weights fit the strategy goal}}
 
-**Logging:** Each move decision should print its chosen direction and final score for debugging (FR-007 in any spec).
+**Logging:** Each move decision should print its chosen direction and final score for debugging.
 
 ---
 

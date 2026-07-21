@@ -159,7 +159,7 @@ Fields to define:
 - double <primaryScoreName>    // e.g. spaceScore, aggressionScore
 - double <secondaryScoreName>  // e.g. safetyScore, riskScore
 - double finalScore            // weighted combination
-- String reasoning             // human-readable log string (required for FR-007)
+- String reasoning             // human-readable log string for debugging
 ```
 
 **Weighting formula (fill in your weights, must sum to 1.0):**
