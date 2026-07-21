@@ -30,8 +30,6 @@ if [ $? -eq 0 ]; then
     exit 0
 else
     echo ""
-    echo "❌ Some tests failed. Check test-report.md for details."
+    echo "❌ Some tests failed. See console output above for details."
     exit 1
 fi
-
-# Made with Bob
